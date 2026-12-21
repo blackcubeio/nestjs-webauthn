@@ -9,6 +9,7 @@ import { ChallengePurpose } from './webauthn.enums';
 /** What is kept under the key of a challenge. */
 interface IKeptChallenge {
     userId: number | string | null;
+    userHandle?: string | null;
 }
 
 /**
@@ -35,12 +36,14 @@ export class PasskeyChallenges {
      * Draws a challenge for this purpose and keeps it for challengeTtl seconds.
      *
      * @param userId the owner who enrols, as the application identifies it, null for a login
+     * @param userHandle the user handle of the enrolment options, base64url, null for a login
      * @returns the challenge, base64url
      */
-    async issue(challengePurpose: ChallengePurpose, userId: number | string | null = null): Promise<string> {
+    async issue(challengePurpose: ChallengePurpose, userId: number | string | null = null, userHandle: string | null = null): Promise<string> {
         const challenge = randomBytes(this.webauthnConfig.getChallengeLength()).toString('base64url');
         const keptChallenge: IKeptChallenge = {
             userId,
+            userHandle,
         };
 
         await this.cache.set(this.buildCacheKey(challenge, challengePurpose), keptChallenge, this.webauthnConfig.getChallengeTtl() * 1000);
@@ -59,7 +62,7 @@ export class PasskeyChallenges {
 
         if (keptChallenge !== undefined && keptChallenge !== null && typeof keptChallenge === 'object') {
             await this.cache.del(cacheKey);
-            pendingChallenge = new PendingChallenge(keptChallenge.userId);
+            pendingChallenge = new PendingChallenge(keptChallenge.userId, keptChallenge.userHandle ?? null);
         }
 
         return pendingChallenge;

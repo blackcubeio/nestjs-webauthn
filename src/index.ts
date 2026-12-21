@@ -1,4 +1,5 @@
 export { AbstractPasskey } from './abstract-passkey';
+export { AbstractPasskeyCeremonies, type IPasskeyClass } from './abstract-passkey-ceremonies';
 export { AbstractPasskeyGuard, type IPasskeyLoginRequest } from './abstract-passkey.guard';
 export { PasskeyChallenges } from './passkey-challenges';
 export { PasskeyDevice } from './passkey-device';
@@ -9,6 +10,8 @@ export { WebauthnConfig } from './webauthn-config';
 export { ChallengePurpose, WebauthnDefault } from './webauthn.enums';
 export {
     type IEnrolledCredential,
+    type IEnrolmentBody,
+    type ILoginBody,
     type IPasskey,
     type IWebauthnAsyncOptions,
     type IWebauthnOptions,

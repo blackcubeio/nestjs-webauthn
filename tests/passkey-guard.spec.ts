@@ -8,6 +8,7 @@ import { createKeyv } from '@keyv/redis';
 import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host.js';
 import type { AuthenticationResponseJSON } from '@simplewebauthn/server';
 import { Passkey } from '../samples/passkey';
+import { PasskeyCeremonies } from '../samples/passkey-ceremonies';
 import { PasskeyGuard } from '../samples/passkey.guard';
 import type { IPasskeyLoginRequest } from '../src/abstract-passkey.guard';
 import { Webauthn } from '../src/webauthn';
@@ -33,7 +34,7 @@ function createPasskeyChallenges(): ReferencePasskeyChallenges {
 function createPasskeyGuard(): PasskeyGuard {
     const webauthnConfig = new WebauthnConfig({ rpId: ReferenceCeremonies.RP_ID, origin: ReferenceCeremonies.ORIGIN });
 
-    return new PasskeyGuard(new Webauthn(webauthnConfig), createPasskeyChallenges());
+    return new PasskeyGuard(new PasskeyCeremonies(new Webauthn(webauthnConfig), createPasskeyChallenges()));
 }
 
 function createLoginRequest(challenge: string, credential: AuthenticationResponseJSON): IPasskeyLoginRequest {
@@ -108,6 +109,7 @@ dbDescribe('PasskeyGuard', () => {
                 }),
             ],
             providers: [
+                PasskeyCeremonies,
                 PasskeyGuard,
             ],
         }).compile();
