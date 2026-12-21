@@ -1,42 +1,28 @@
 # nestjs-webauthn — Login guard
 
-`abstract class AbstractPasskeyGuard implements CanActivate` (`src/abstract-passkey.guard.ts:25`), `@Injectable()`. The NestJS form of the `AbstractPasskeyMiddleware` of `blackcube/webauthn`.
+`abstract class AbstractPasskeyGuard implements CanActivate` (`src/abstract-passkey.guard.ts:23`), `@Injectable()`. The NestJS form of the `AbstractPasskeyMiddleware` of `blackcube/webauthn`.
 
 ## Constructor
 
-`(webauthn: Webauthn, passkeyChallenges: PasskeyChallenges)`, both `protected readonly` (`:30-34`); `logger` = `Logger` of `AbstractPasskeyGuard`. NestJS injects them into a subclass that declares no constructor (measured: `Test.createTestingModule` with `CacheModule` and `WebauthnModule.forRoot()` builds the sample `PasskeyGuard`, `tests/passkey-guard.spec.ts`).
+`(passkeyCeremonies: AbstractPasskeyCeremonies)`, `protected readonly` (`:26-29`). The parameter type is abstract, not a provider: the subclass declares a constructor typed with the concrete `PasskeyCeremonies` of the application, which NestJS injects (measured: `Test.createTestingModule` with `CacheModule`, `WebauthnModule.forRoot()` and `providers: [PasskeyCeremonies, PasskeyGuard]` builds the sample `PasskeyGuard`, `tests/passkey-guard.spec.ts`).
 
-## canActivate() (`:36-47`)
+## canActivate() (`:31-42`)
 
-`context.switchToHttp().getRequest()`; `verify(request)`; `null` → `refuse(request)` (throws); else `withPasskey(request, passkey)`; answers `true`. One exit.
-
-## verify() (`:52-95`)
-
-| Step | Line | Refusal log (warning) |
-|---|---|---|
-| `request.body`; needs `challenge` string, `credential` object with string `id` | `:54-59` | `Passkey login refused: the body carries no challenge and credential` |
-| `take(challenge, ChallengePurpose.LOGIN)` | `:61-64` | `Passkey login refused: no pending challenge` |
-| `getPasskey(credential.id)` (only when a challenge was pending) | `:66` | |
-| `null` or `isActive() === false` | `:68-69` | `Passkey login refused: unknown or inactive passkey <id>` |
-| `createCredentialRecord()` from the columns (transports split on `,`, `''` → `[]`), `verifyAuthentication(credential, challenge, record, request)` | `:71-83` | logged by `Webauthn` (`WebAuthn login refused: …`) |
-| `setCounter(info.newCounter)`, `save()` | `:85-88` | |
-
-Answers the passkey, or `null`. The challenge is consumed before the passkey is read: a refused login cannot be retried with the same challenge.
+`context.switchToHttp().getRequest()`; `passkeyCeremonies.verify(request.body as ILoginBody, request)` (see `ceremonies.md`); `null` → `refuse(request)` (throws); else `withPasskey(request, passkey)`; answers `true`. One exit. The causes of a refusal are logged by the ceremonies.
 
 ## Abstract
 
 | Method | Contract |
 |---|---|
-| `getPasskey(credentialId): Promise<IPasskey \| null>` | `:109`; the application's model; `null` refuses (also the place to refuse a blocked owner) |
-| `refuse(request): never` | `:114`; throws one exception for every cause |
+| `refuse(request): never` | `:56`; throws one exception for every cause |
 
 ## Attribute
 
-`withPasskey()` (`:100-104`): `request[PASSKEY_ATTRIBUTE] = passkey`, `PASSKEY_ATTRIBUTE = 'passkey'` (`:26`, read on the class of the instance). The handler reads `request.passkey` and signs in `getOwnerId()`.
+`withPasskey()` (`:47-51`): `request[PASSKEY_ATTRIBUTE] = passkey`, `PASSKEY_ATTRIBUTE = 'passkey'` (`:24`, read on the class of the instance). The handler reads `request.passkey` and signs in `getOwnerId()`; a blocked owner is refused there.
 
 ## Sample (samples/passkey.guard.ts)
 
-No constructor: the parent's, injected by NestJS. `getPasskey()` → `Passkey.getById()`; `refuse()` → `throw new UnauthorizedException()`.
+Constructor `(passkeyCeremonies: PasskeyCeremonies)`, forwards the ceremonies to `super()` (`:11-13`); `refuse()` → `throw new UnauthorizedException()` (`:15-17`).
 
 ## Route
 
@@ -45,6 +31,8 @@ No constructor: the parent's, injected by NestJS. `getPasskey()` → `Passkey.ge
 @UseGuards(PasskeyGuard)
 signIn(@Req() request: { passkey: Passkey }) { … }
 ```
+
+The body parser of NestJS reads the JSON body. Without the guard, the sign-in handler calls `verify()` itself.
 
 ## Tests (tests/passkey-guard.spec.ts, 7 tests)
 

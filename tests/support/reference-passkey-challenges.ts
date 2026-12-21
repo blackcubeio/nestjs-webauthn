@@ -7,9 +7,10 @@ import type { ChallengePurpose } from '../../src/webauthn.enums';
  * blackcube/webauthn.
  */
 export class ReferencePasskeyChallenges extends PasskeyChallenges {
-    async keep(challenge: string, challengePurpose: ChallengePurpose, userId: number | string | null = null): Promise<void> {
+    async keep(challenge: string, challengePurpose: ChallengePurpose, userId: number | string | null = null, userHandle: string | null = null): Promise<void> {
         await this.cache.set(this.buildCacheKey(challenge, challengePurpose), {
             userId,
+            userHandle,
         }, this.webauthnConfig.getChallengeTtl() * 1000);
     }
 }

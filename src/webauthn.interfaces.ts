@@ -1,4 +1,5 @@
 import type { FactoryProvider, ModuleMetadata } from '@nestjs/common';
+import type { AuthenticationResponseJSON, RegistrationResponseJSON } from '@simplewebauthn/server';
 
 /** What the application tells the ceremonies. Everything has a default: `{}` takes the relying party from the
  * request. */
@@ -34,6 +35,21 @@ export interface IEnrolledCredential {
     /** The credential identifier, base64url. */
     id: string;
     transports?: string[];
+}
+
+/** The body of an enrolment, as `@blackcube/aurelia-webauthn` posts it: the challenge of the options, the name of the
+ * key, the answer of the authenticator. */
+export interface IEnrolmentBody {
+    challenge: string;
+    name?: string;
+    credential: RegistrationResponseJSON;
+}
+
+/** The body of a login, as `@blackcube/aurelia-webauthn` posts it: the challenge of the options, the signature of the
+ * authenticator. */
+export interface ILoginBody {
+    challenge: string;
+    credential: AuthenticationResponseJSON;
 }
 
 /**

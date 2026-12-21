@@ -7,11 +7,12 @@ The package is built to be extended, not configured: nothing is `final`, members
 | Class | Must implement | Can override |
 |---|---|---|
 | `AbstractPasskey` | `ownerIdColumn()`, `getOwnerId()`, `setOwnerId()`, the owner property | `tableName()`, more columns and their accessors |
-| `AbstractPasskeyGuard` | `getPasskey()`, `refuse()` | `verify()` (other body shape), `withPasskey()` (other attribute), `PASSKEY_ATTRIBUTE`, the constructor (inject what `refuse()` needs, pass `webauthn` and `passkeyChallenges` to `super()`) |
+| `AbstractPasskeyCeremonies` | `getPasskeyClass()` | every route method (`enrolOptions()`, `enrol()`, `passkeys()`, `remove()`, `loginOptions()`, `verify()`: other body shape, more checks), `transportsOf()`; provide the class in the module of the application |
+| `AbstractPasskeyGuard` | `refuse()` | `withPasskey()` (other attribute), `PASSKEY_ATTRIBUTE`, the constructor (typed with the concrete `PasskeyCeremonies`, inject what `refuse()` needs, pass the ceremonies to `super()`) |
 | `PasskeyDevice` | | `tableName()`, more columns |
 | `PasskeyDevicesRefresh` | | `getPasskeyDeviceClass()` (its own `PasskeyDevice`), `readRegistry()` (another registry), `cleanIcons()`, `writeIcon()`, `saveDevices()`; provide it under `PasskeyDevicesRefresh` in the module of the command line |
 | `RefreshDevicesCommand` | | `run()` (other output) |
-| `PasskeyChallenges` | | `CACHE_KEY_PREFIX` (read on the class of the instance, `src/passkey-challenges.ts:72`), `buildCacheKey()`, `issue()`, `take()`; `cache` and `webauthnConfig` are protected (the tests add `keep()` this way) |
+| `PasskeyChallenges` | | `CACHE_KEY_PREFIX` (read on the class of the instance, `src/passkey-challenges.ts:75`), `buildCacheKey()`, `issue()`, `take()`; `cache` and `webauthnConfig` are protected (the tests add `keep()` this way) |
 | `Webauthn` | | `getCreationOptions()`, `getRequestOptions()`, `verifyRegistration()`, `verifyAuthentication()`, `ALGORITHMS` |
 | `WebauthnConfig` | | the getters (e.g. several origins from one setting), `hostOf()` (another header behind a proxy) |
 
@@ -34,5 +35,5 @@ Conventions of the existing code to copy: `async`/`await` with `try`/`catch`, on
 |---|---|
 | encoding | base64url without padding, the browser API and the stored columns depend on it |
 | the challenge compared | always the server's copy, taken once |
-| routes, controllers, tables created | none in the package: the application's |
+| routes, controllers, tables created | none in the package: the application's; the package gives the code each controller method calls |
 | the owner type | `number \| string` in the contract; the column is the application's |
