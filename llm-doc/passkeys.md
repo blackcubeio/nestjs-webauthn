@@ -2,11 +2,11 @@
 
 ## IPasskey
 
-`interface IPasskey` (`src/webauthn.interfaces.ts:44-71`).
+`interface IPasskey` (`src/webauthn.interfaces.ts:60-87`).
 
 | Member | Note |
 |---|---|
-| `getOwnerId(): number \| string`, `setOwnerId(number \| string)` | `:45-46`; the application's column |
+| `getOwnerId(): number \| string`, `setOwnerId(number \| string)` | `:61-62`; the application's column |
 | get/set `Id`, `Name`, `Type`, `AttestationType`, `Aaguid` (`string \| null`), `CredentialPublicKey`, `UserHandle`, `Counter` (`number`), `Transports` (`string`) | one per column |
 | `isActive()`, `setActive(boolean)` | |
 | `getDateCreate()`, `getDateUpdate(): Date \| null` | no setter: set by events |
@@ -52,5 +52,5 @@ Indexes `passkeys__userId_idx`, `passkeys__userHandle_idx`, `passkeys__aaguid_id
 ## Rules for the application
 
 - Remove a passkey only after `getOwnerId()` equals the signed-in user (same type: the sample answers `number`): the id is not a secret.
-- `active = false` refuses the login (`AbstractPasskeyGuard`, `src/abstract-passkey.guard.ts:68-69`); deleting the row does too.
+- `active = false` refuses the login (`AbstractPasskeyCeremonies.verify()`, `src/abstract-passkey-ceremonies.ts:165`); deleting the row does too.
 - Columns hold base64url without padding, as the JSON contract; `transports` joined by `,`.

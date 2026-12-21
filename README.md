@@ -1,9 +1,10 @@
 # @blackcube/nestjs-webauthn
 
-Passkeys for NestJS: the options of the two WebAuthn ceremonies, their verification, single-use challenges kept in the
-cache of the application, a passkey model the application extends, a login guard it extends, and a command that fills
-the catalogue of authenticator models. The application keeps its routes, its users and its session. The NestJS port of
-`blackcube/webauthn`: the same JSON contract, the same tables, the same rows.
+Passkeys for NestJS: the code of the passkey routes (enrolment, list, removal, login), single-use challenges kept in
+the cache of the application, a passkey model the application extends, a login guard it extends, and a command that
+fills the catalogue of authenticator models. The application gives its passkey model, calls the method of each route in
+its own controllers, and keeps its users and its session. The NestJS port of `blackcube/webauthn`: the same JSON
+contract, the same tables, the same rows.
 
 Documentation: [docs/](docs/index.md) for developers, [llm-doc/](llm-doc/index.md) for LLMs — both shipped in the
 package.
@@ -15,18 +16,24 @@ npm install @blackcube/nestjs-webauthn @nestjs/cache-manager cache-manager
 ```
 
 `WebauthnModule` gives `Webauthn`, `WebauthnConfig` and `PasskeyChallenges` to the application; the challenges are
-kept in its `CACHE_MANAGER`.
+kept in its `CACHE_MANAGER`. The application provides its `PasskeyCeremonies` and its `PasskeyGuard`.
 
 ## Usage
 
 Copy the samples into the application: the tables (`samples/passkeys.sql`, `samples/passkey-devices.sql`), the
-passkey model (`samples/passkey.ts`) and the login guard (`samples/passkey.guard.ts`). Then:
+passkey model (`samples/passkey.ts`), the ceremonies (`samples/passkey-ceremonies.ts`) and the login guard
+(`samples/passkey.guard.ts`). Then each controller method calls the method of its route:
 
 ```typescript
-// the browser asks for a login: options in JSON, the challenge kept in the cache
-const challenge = await this.passkeyChallenges.issue(ChallengePurpose.LOGIN);
-const requestOptions = await this.webauthn.getRequestOptions(challenge, request);
+const creationOptions = await this.passkeyCeremonies.enrolOptions(userId, userHandle, userName, userDisplayName, request);
+const passkey = await this.passkeyCeremonies.enrol(userId, body, request);     // null when refused
+const passkeys = await this.passkeyCeremonies.passkeys(userId);
+const removed = await this.passkeyCeremonies.remove(userId, passkeyId);
+const requestOptions = await this.passkeyCeremonies.loginOptions(request);
+const verifiedPasskey = await this.passkeyCeremonies.verify(body, request);    // null when refused
 ```
+
+The login can also be verified by the guard, on the handler that signs in:
 
 ```typescript
 // the browser posts {challenge, credential}: the guard verifies it, the handler of the application signs in
@@ -40,9 +47,9 @@ signIn(@Req() request: { passkey: Passkey }): Promise<ISession> {
 
 | Topic | | |
 |---|---|---|
-| Ceremonies | `Webauthn`, `WebauthnConfig`, `PasskeyChallenges`: enrolment and login, step by step | [docs/ceremonies.md](docs/ceremonies.md) |
+| Ceremonies | `AbstractPasskeyCeremonies`, the routes; `Webauthn`, `WebauthnConfig`, `PasskeyChallenges` beneath | [docs/ceremonies.md](docs/ceremonies.md) |
 | Passkeys | `IPasskey`, `AbstractPasskey`, the sample table and model | [docs/passkeys.md](docs/passkeys.md) |
-| Login guard | `AbstractPasskeyGuard`: what it verifies, what the application writes | [docs/guard.md](docs/guard.md) |
+| Login guard | `AbstractPasskeyGuard`: the login in front of a handler, what the application writes | [docs/guard.md](docs/guard.md) |
 | Devices | `webauthn:refreshDevices <path>`, `PasskeyDevicesRefresh`, `PasskeyDevice`, the AAGUID registry | [docs/devices.md](docs/devices.md) |
 
 ## Related packages

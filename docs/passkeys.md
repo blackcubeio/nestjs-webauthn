@@ -5,7 +5,7 @@ application decides who owns a passkey (a user, an administrator…) and the typ
 
 | | |
 |---|---|
-| `IPasskey` | the contract: what the guard and the application call |
+| `IPasskey` | the contract: what the ceremonies and the application call |
 | `AbstractPasskey` | the model of `@blackcube/active-record`: every column but the owner, `getById()`, `queryByOwnerId()`, the dates |
 | `samples/passkey.ts` | the model of the application: the owner on its `userId` column |
 | `samples/passkeys.sql` | the table |
@@ -59,21 +59,15 @@ identifiers are uuids types the property as a string.
 
 ## Reading and removing
 
+The ceremonies list and remove by owner (`passkeys()`, `remove()`, see [ceremonies.md](ceremonies.md)). The model
+answers the same queries:
+
 ```typescript
 const passkeysQuery = Passkey.queryByOwnerId(userId).andWhere({ active: true });
 const passkey = await Passkey.getById(credentialId);   // null when unknown
 ```
 
-Before removing a passkey, check its owner: the id of a passkey is not a secret.
-
-```typescript
-const passkey = await Passkey.getById(passkeyId);
-
-if (passkey !== null && passkey.getOwnerId() === userId) {
-    await passkey.delete();
-}
-```
-
-Compare values of the same type: the sample answers a `number`, a JWT claim is often a string.
+`remove()` checks the owner before deleting, the id of a passkey is not a secret, and compares strictly: give the owner
+with the type of the model, the sample answers a `number` where a JWT claim is often a string.
 
 Removed from the table, the key stays in the authenticator, but it signs nothing in any more.

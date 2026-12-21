@@ -77,6 +77,7 @@ The package creates no table and declares no model of the application. `samples/
 | `samples/passkeys.sql` | the migrations of the application | the owner column (`userId bigint` here), its foreign key towards the users table |
 | `samples/passkey-devices.sql` | the migrations of the application | nothing |
 | `samples/passkey.ts` | the models of the application | the owner column, see [passkeys.md](passkeys.md) |
+| `samples/passkey-ceremonies.ts` | the services of the application | the passkey class, see [ceremonies.md](ceremonies.md) |
 | `samples/passkey.guard.ts` | the guards of the application | how to refuse, see [guard.md](guard.md) |
 
 The tables are the ones the migrations of `blackcube/webauthn` create on MySQL: a Yii3 application and a NestJS one
