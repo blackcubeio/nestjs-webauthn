@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-22
+
 Initial release.
 
 - `Webauthn`: registration and login options in the JSON forms of the browser API (`getCreationOptions`,
