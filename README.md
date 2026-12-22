@@ -57,6 +57,7 @@ signIn(@Req() request: { passkey: Passkey }): Promise<ISession> {
 | Package | |
 |---|---|
 | [`blackcube/webauthn`](https://packagist.org/packages/blackcube/webauthn) ([GitHub](https://github.com/blackcubeio/webauthn)) | the same ceremonies for a Yii3 application |
+| [`axum-webauthn`](https://crates.io/crates/axum-webauthn) ([GitHub](https://github.com/blackcubeio/axum-webauthn)) | the same ceremonies for an axum application |
 | [`@blackcube/aurelia-webauthn`](https://www.npmjs.com/package/@blackcube/aurelia-webauthn) ([GitHub](https://github.com/blackcubeio/aurelia-webauthn)) | the browser side for Aurelia 2: a service and two attributes that run the ceremonies |
 
 ## Tests
