@@ -37,11 +37,11 @@
         "CHANGELOG.md"
     ],
     "dependencies": {
-        "@blackcube/active-record": "^1.0.0",
+        "@blackcube/active-record": "^1.0",
         "@simplewebauthn/server": "^14.0.3"
     },
     "devDependencies": {
-        "@blackcube/query": "^1.0.0",
+        "@blackcube/query": "^1.0",
         "@keyv/redis": "^6.2.0",
         "@nestjs/cache-manager": "^12.0.5",
         "@nestjs/common": "^12.1.3",
