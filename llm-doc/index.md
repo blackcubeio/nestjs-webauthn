@@ -12,7 +12,7 @@
 | Samples (not compiled) | `samples/passkeys.sql`, `samples/passkey-devices.sql` (the DDL of the migrations of `blackcube/webauthn` on MySQL), `samples/passkey.ts`, `samples/passkey-ceremonies.ts`, `samples/passkey.guard.ts` |
 | Data | `external-data/combined_aaguid.json` (AAGUID registry, 321 models, 5 723 115 bytes, the same file as `blackcube/webauthn`) |
 | Defaults | `timeout` 60000 ms, `challengeLength` 32 bytes, `challengeTtl` 120 s (`src/webauthn.enums.ts:9-13`), `rpId` from the `Host` header else `localhost`, `origin` from the request else `https://<rpId>` (`src/webauthn-config.ts:27-55`) |
-| Requires | dependencies `@blackcube/active-record` ^1.0.0, `@simplewebauthn/server` ^14.0.3; peers `@nestjs/common` ^12.1.3, `@nestjs/cache-manager` ^12.0.5, `cache-manager` ^7.2.12, `nest-commander` ^3.21.0 (optional) (`package.json:39-42`, `:65-75`) |
+| Requires | dependencies `@blackcube/active-record` ^1.0, `@simplewebauthn/server` ^14.0.3; peers `@nestjs/common` ^12.1.3, `@nestjs/cache-manager` ^12.0.5, `cache-manager` ^7.2.12, `nest-commander` ^3.21.0 (optional) (`package.json:39-42`, `:65-75`) |
 | Module | `WebauthnModule.forRoot(options)` / `forRootAsync({imports, inject, useFactory})`, global: `WebauthnConfig` from the options, `Webauthn`, `PasskeyChallenges` (`src/webauthn.module.ts:18-48`); the `PasskeyCeremonies` and `PasskeyGuard` of the application are its own providers |
 | License | BSD-3-Clause |
 

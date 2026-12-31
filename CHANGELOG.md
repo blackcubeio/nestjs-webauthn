@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-31
+
+- `package.json` declares its keywords: `nestjs`, `webauthn`, `passkey`, `fido2`, `authentication`.
+- README: the four webauthn packages under Related packages.
+- `@blackcube/active-record` and `@blackcube/query` are required in `^1.0`.
+
 ## [1.0.0] - 2026-12-22
 
 Initial release.
