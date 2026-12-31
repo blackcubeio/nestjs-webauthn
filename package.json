@@ -1,6 +1,6 @@
 {
     "name": "@blackcube/nestjs-webauthn",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "Blackcube WebAuthn for NestJS: the code of the passkey routes (enrolment, list, removal, login), single-use challenges in the cache of the application, the passkey model and the login guard to extend. The NestJS port of blackcube/webauthn",
     "author": "Philippe Gaultier <philippe@blackcube.io>",
     "license": "BSD-3-Clause",
@@ -80,5 +80,12 @@
         "build:watch": "rollup -cw",
         "prepublishOnly": "npm run build",
         "test": "node --env-file-if-exists=.env --experimental-vm-modules node_modules/jest/bin/jest.js"
-    }
+    },
+    "keywords": [
+        "nestjs",
+        "webauthn",
+        "passkey",
+        "fido2",
+        "authentication"
+    ]
 }
